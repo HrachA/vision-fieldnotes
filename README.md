@@ -6,6 +6,10 @@ A computer vision portfolio with browser-based experiments. [Open the portfolio]
 
 Explore handwritten MNIST digits with a nearest-neighbor classifier, then use the 2D decision map to see how the number of neighbors and the distance metric change the prediction. [Open Class 01](https://hracha.github.io/vision-fieldnotes/classification.html).
 
+## Class 02 · Linear classifiers
+
+Score a four-pixel image, explore XOR and loss functions, and inspect a model trained on MNIST. [Open Class 02](https://hracha.github.io/vision-fieldnotes/linear-classifiers.html).
+
 ## Adding a class
 
 1. Create a class page under `docs/`, using `classification.html` as a layout reference. Give the page a descriptive filename so previously shared class URLs keep working.

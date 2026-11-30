@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore linear classifiers through pixel scores, XOR, loss curves, and learned MNIST weights.">
+  <title>Linear classifiers · Vision Fieldnotes</title>
+  <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="linear.css">
+  <script src="linear.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap mast"><a class="brand" href="./"><i class="logo" aria-hidden="true">▦</i>Vision Fieldnotes</a><nav aria-label="Main navigation"><a href="./#classes">Classes</a><a href="./#projects">Projects</a><a class="author" href="https://github.com/HrachA">Hrach Ayunts ↗</a></nav></div></header>
+  <main class="wrap lesson linear">
+    <a class="back" href="./#classes">‹ All classes</a>
+    <div class="lesson-top">
+      <p class="eyebrow"><span class="square"></span> Class 02 <span class="sep">/</span> Foundations</p>
+      <h1>Linear classifiers</h1>
+      <p class="lead">Give each class a set of pixel weights. Add up the evidence and see how the same calculation draws a boundary, ranks a digit, and sometimes gets the answer wrong.</p>
+    </div>
+    <nav class="anchors" aria-label="Class sections"><a href="#pixels">Pixel scores</a><a href="#geometry">Boundaries &amp; XOR</a><a href="#loss">Loss &amp; L2</a><a href="#weights">MNIST weights</a></nav>
+
+    <section id="pixels">
+      <h2>Score four pixels</h2>
+      <p class="blurb">Set each pixel’s brightness. A class score is the sum of its four pixel contributions plus its bias. The largest score wins.</p>
+      <div class="experiment">
+        <div class="linear-controls">
+          <div class="pixel-inputs" id="pixel-inputs"></div>
+          <label class="slider">Image brightness <output id="brightness-value" for="brightness"></output>
+            <input id="brightness" type="range" min="0" max="1" step=".05" value="1">
+          </label>
+          <button type="button" id="pixel-reset">Reset pixels</button>
+        </div>
+        <div class="linear-result">
+          <p class="linear-formula">score = w₁x₁ + w₂x₂ + w₃x₃ + w₄x₄ + bias</p>
+          <div class="score-table"><table><thead><tr><th scope="col">Class</th><th scope="col">Pixel contributions</th><th scope="col">Bias</th><th scope="col">Score</th></tr></thead><tbody id="pixel-scores"></tbody></table></div>
+          <p class="readout" id="pixel-winner" aria-live="polite"></p>
+          <p class="small">Try dimming the image. The pixel contributions shrink while each class keeps its bias.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="geometry">
+      <h2>Move the decision boundary</h2>
+      <p class="blurb">Where the two class scores tie, the score gap is zero. Rotate the weights or change the bias to move that line.</p>
+      <div class="experiment">
+        <div class="linear-controls">
+          <label>Dataset<select id="linear-dataset"><option value="clusters">Separated clusters</option><option value="xor">XOR</option></select></label>
+          <label>Vertical feature<select id="linear-feature" disabled><option value="raw">x₂</option><option value="product">x₁ × x₂</option></select></label>
+          <label class="slider">Weight angle <output id="angle-value" for="linear-angle"></output>
+            <input id="linear-angle" type="range" min="-180" max="180" step="1" value="0">
+          </label>
+          <label class="slider">Bias <output id="bias-value" for="linear-bias"></output>
+            <input id="linear-bias" type="range" min="-1.5" max="1.5" step=".05" value="0">
+          </label>
+          <button type="button" id="line-reset">Reset boundary</button>
+          <p class="small">Switch to XOR and try to separate the corners. Then choose x₁ × x₂ to see what changes when you give the classifier a new feature.</p>
+        </div>
+        <div class="linear-result">
+          <div class="plot-key"><span class="ink-a">● Class A</span><span class="ink-b">▲ Class B</span><span>× Misclassified</span></div>
+          <canvas id="linear-map" class="linear-plot" width="480" height="440" aria-label="Feature space with a live linear boundary, labeled points, and classification errors"></canvas>
+          <p id="line-equation" class="linear-formula"></p>
+          <p id="line-result" class="readout" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="loss">
+      <h2>Compare two losses</h2>
+      <p class="blurb">A correct prediction can still have a positive loss. Move the true class score relative to its rival and compare what each loss rewards.</p>
+      <div class="experiment">
+        <div class="linear-controls">
+          <label class="slider">True score − rival score <output id="gap-value" for="score-gap"></output>
+            <input id="score-gap" type="range" min="-3" max="4" step=".05" value=".5">
+          </label>
+          <dl class="loss-values"><div><dt>Hinge loss</dt><dd id="hinge-value"></dd></div><div><dt>Cross-entropy</dt><dd id="entropy-value"></dd></div><div><dt>True class probability</dt><dd id="probability-value"></dd></div></dl>
+          <p id="gap-result" class="readout" aria-live="polite"></p>
+          <p class="small">Try a gap of 1. Hinge loss reaches zero at the margin, while cross-entropy keeps falling as the probability rises.</p>
+        </div>
+        <div class="linear-result">
+          <div class="plot-key"><span class="ink-a">━━ Hinge</span><span class="ink-b">┅ Cross-entropy</span></div>
+          <canvas id="loss-plot" class="linear-plot" width="600" height="374" aria-label="Hinge loss and cross-entropy plotted against the score gap"></canvas>
+        </div>
+      </div>
+      <div class="lin-regularize">
+        <div><h3>Same score, different weights</h3><p class="small">Four bright pixels score 1 with either weight vector. Increase λ to see how the L2 penalty favors spreading the weights.</p>
+        <label class="slider">Regularization strength λ <output id="lambda-value" for="lambda"></output><input id="lambda" type="range" min="0" max="1" step=".05" value=".4"></label></div>
+        <div><p><code>[1, 0, 0, 0]</code> <strong id="single-penalty"></strong></p><p><code>[¼, ¼, ¼, ¼]</code> <strong id="spread-penalty"></strong></p><p class="small">Added penalty = λ × sum of squared weights</p></div>
+      </div>
+    </section>
+
+    <section id="weights">
+      <h2>See what MNIST weights learned</h2>
+      <p class="blurb">Each digit has one row of learned weights. Pick a test image and select a class to see where bright pixels raise or lower its score.</p>
+      <div class="mnist-inspector">
+        <div class="mnist-controls">
+          <label>Test image<select id="linear-sample" disabled></select></label>
+          <label>Inspect weights for<select id="linear-class" disabled></select></label>
+        </div>
+        <p id="model-status" class="readout" aria-live="polite">Loading the trained classifier…</p>
+        <div class="map-grid">
+          <figure><canvas id="test-digit" width="28" height="28" aria-label="MNIST test digit"></canvas><figcaption>Input pixels</figcaption></figure>
+          <figure><canvas id="weight-map" width="28" height="28" aria-label="Learned pixel weights for the selected class"></canvas><figcaption>Learned weights</figcaption></figure>
+          <figure><canvas id="contribution-map" width="28" height="28" aria-label="Pixel contributions to the selected class score"></canvas><figcaption>Weight × pixel</figcaption></figure>
+        </div>
+        <div class="plot-key map-key"><span class="ink-b">■ Lowers score</span><span>□ Near zero</span><span class="ink-a">■ Raises score</span></div>
+        <p id="digit-equation" class="linear-formula" aria-live="polite"></p>
+        <h3>Softmax probabilities</h3>
+        <div id="digit-probabilities" class="digit-probabilities"></div>
+        <p class="small">Try the misclassified 8. Compare the weight maps for 8 and 9 and look for the strokes that push the score toward 9.</p>
+        <p class="small model-note">The model was trained on 4,000 MNIST images and classified 1,791 of 2,000 held-out images correctly. The examples above come from that test set.</p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap foot"><a href="./">Vision Fieldnotes</a><a href="classification.html">Class 01 · Image classification</a></div></footer>
+</body>
+</html>
