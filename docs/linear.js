@@ -13,6 +13,10 @@ const templates = [
   {name: "Diagonal", weights: [1, -1, -1, 1], bias: .1}
 ];
 const initialPixels = [1, .8, .2, 0];
+// Two sliders with a step of 0.05 can produce values with up to four decimals.
+const pixelNumber = value => fixed(value, 4).replace(/(\.\d{2}\d*?)0+$/, "$1");
+const pixelClass = control("pixel-class");
+templates.forEach(({name}, index) => pixelClass.add(new Option(name, index)));
 const pixelControls = initialPixels.map((value, index) => {
   const label = document.createElement("label");
   const range = document.createElement("input");
@@ -34,10 +38,19 @@ function renderPixels() {
     const shade = Math.round(34 + 215 * value);
     label.style.backgroundColor = `rgb(${shade} ${shade} ${shade})`;
     label.style.color = value > .5 ? "#181a16" : "#fff";
-    output.value = fixed(value);
+    output.value = pixelNumber(value);
     return value;
   });
   const scores = templates.map(({weights, bias}) => dot(pixels, weights) + bias);
+  const selected = Number(pixelClass.value);
+  const {weights: selectedWeights, bias: selectedBias} = templates[selected];
+  const signedWeight = weight => weight > 0 ? "+" + weight : "−" + Math.abs(weight);
+  control("worked-pixels").textContent = "[" + pixels.map(pixelNumber).join(", ") + "]";
+  control("worked-weights").textContent = "[" + selectedWeights.map(signedWeight).join(", ") + "]";
+  control("worked-bias").textContent = pixelNumber(selectedBias);
+  const products = selectedWeights.map((weight, i) => "(" + signedWeight(weight) + " × " + pixelNumber(pixels[i]) + ")");
+  control("worked-score").textContent =
+    products.join(" + ") + " + " + pixelNumber(selectedBias) + " = " + pixelNumber(scores[selected]);
   const best = winner(scores);
   const rows = templates.map(({name, weights, bias}, index) => {
     const row = document.createElement("tr");
@@ -46,8 +59,8 @@ function renderPixels() {
     header.scope = "row";
     header.textContent = name;
     row.append(header);
-    const contributions = weights.map((weight, i) => fixed(weight * pixels[i]));
-    for (const value of [contributions.join(" + ").replaceAll("+ -", "− "), fixed(bias), fixed(scores[index])]) {
+    const contributions = weights.map((weight, i) => pixelNumber(weight * pixels[i]));
+    for (const value of [contributions.join(" + ").replaceAll("+ -", "− "), pixelNumber(bias), pixelNumber(scores[index])]) {
       row.insertCell().textContent = value;
     }
     return row;
@@ -60,6 +73,7 @@ function renderPixels() {
 }
 for (const {range} of pixelControls) range.oninput = renderPixels;
 control("brightness").oninput = renderPixels;
+pixelClass.onchange = renderPixels;
 control("pixel-reset").onclick = () => {
   pixelControls.forEach(({range}, index) => { range.value = initialPixels[index]; });
   control("brightness").value = 1;

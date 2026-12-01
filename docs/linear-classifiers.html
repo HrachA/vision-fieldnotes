@@ -4,8 +4,8 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Explore linear classifiers through pixel scores, XOR, loss curves, and learned MNIST weights.">
   <title>Linear classifiers · Vision Fieldnotes</title>
-  <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="linear.css">
-  <script src="linear.js" defer></script>
+  <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="linear.css?v=pixel-scores">
+  <script src="linear.js?v=pixel-scores" defer></script>
 </head>
 <body>
   <header><div class="wrap mast"><a class="brand" href="./"><i class="logo" aria-hidden="true">▦</i>Vision Fieldnotes</a><nav aria-label="Main navigation"><a href="./#classes">Classes</a><a href="./#projects">Projects</a><a class="author" href="https://github.com/HrachA">Hrach Ayunts ↗</a></nav></div></header>
@@ -30,7 +30,18 @@
           <button type="button" id="pixel-reset">Reset pixels</button>
         </div>
         <div class="linear-result">
-          <p class="linear-formula">score = w₁x₁ + w₂x₂ + w₃x₃ + w₄x₄ + bias</p>
+          <div class="pixel-explainer">
+            <h3>How a class gets its score</h3>
+            <p><strong>x</strong> is the image’s four pixel brightness values. <strong>w</strong> is the selected class’s four weights. Every class uses the same image and has its own weights and bias.</p>
+            <p>Multiply each pixel by its weight, add the four contributions, then add the class’s bias. The weights here are +1 or −1, so the same pixel can add or subtract the same amount.</p>
+            <label>Show the calculation for <select id="pixel-class"></select></label>
+            <dl class="pixel-calculation">
+              <div><dt>Pixel values (x)</dt><dd id="worked-pixels"></dd></div>
+              <div><dt>Class weights (w)</dt><dd id="worked-weights"></dd></div>
+              <div><dt>Class bias</dt><dd id="worked-bias"></dd></div>
+              <div><dt>Score (w₁x₁ + w₂x₂ + w₃x₃ + w₄x₄ + bias)</dt><dd id="worked-score"></dd></div>
+            </dl>
+          </div>
           <div class="score-table"><table><thead><tr><th scope="col">Class</th><th scope="col">Pixel contributions</th><th scope="col">Bias</th><th scope="col">Score</th></tr></thead><tbody id="pixel-scores"></tbody></table></div>
           <p class="readout" id="pixel-winner" aria-live="polite"></p>
           <p class="small">Try dimming the image. The pixel contributions shrink while each class keeps its bias.</p>

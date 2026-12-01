@@ -12,6 +12,13 @@
 .pixel-inputs { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:19px }
 .linear .pixel-inputs label { margin:0; padding:10px; border:1px solid #88917e; border-radius:4px; min-height:77px }
 .linear-formula { font:.88rem/1.55 var(--mono); overflow-wrap:anywhere }
+.pixel-explainer h3 { font-size:1.2rem }
+.pixel-explainer p { margin:8px 0 0; font-size:.94rem }
+.pixel-explainer label { margin-top:14px; max-width:240px }
+.pixel-calculation { margin:12px 0 0; padding:12px 14px; border-radius:5px; background:#edf1e7 }
+.pixel-calculation div + div { margin-top:8px }
+.pixel-calculation dt { font-size:.85rem; font-weight:600 }
+.pixel-calculation dd { margin:2px 0 0; font:.87rem/1.55 var(--mono); overflow-wrap:anywhere }
 .score-table { overflow:auto; margin-top:16px }
 .score-table table { border-collapse:collapse; width:100%; font-size:.86rem; text-align:left }
 .score-table th,.score-table td { padding:9px 6px; border-bottom:1px solid var(--rule) }
